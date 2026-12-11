@@ -364,8 +364,11 @@ static int router_work_trampoline(mg_session *session, void *data) {
     router_stash_exception(self);
     return transient ? MG_ERROR_TRANSIENT_ERROR : MG_ERROR_CLIENT_ERROR;
   }
-  Py_XDECREF(ctx->result);
+  // Same order as Py_XSETREF (unavailable in the limited API): replace before
+  // releasing, so a destructor never sees the dying object in ctx->result.
+  PyObject *old_result = ctx->result;
   ctx->result = result;
+  Py_XDECREF(old_result);
   return 0;
 }
 

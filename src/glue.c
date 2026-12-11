@@ -33,6 +33,17 @@ static PyObject *py_timedelta_class = NULL;
 static PyObject *py_timezone_class = NULL;
 static PyObject *py_timezone_utc = NULL;
 
+static void clear_datetime_refs(void) {
+  Py_CLEAR(py_date_class);
+  Py_CLEAR(py_time_class);
+  Py_CLEAR(py_datetime_class);
+  Py_CLEAR(py_timedelta_class);
+  Py_CLEAR(py_timezone_class);
+  Py_CLEAR(py_timezone_utc);
+}
+
+// The extension uses single-phase init (m_size = -1), so this runs once per
+// process: the references are owned by these globals for the process lifetime.
 // Return -1 on failure (with a Python exception set)
 // Return 0 on success
 int py_datetime_import_init(void) {
@@ -56,6 +67,9 @@ int py_datetime_import_init(void) {
   ret = 0;
 
 exit:
+  if (ret < 0) {
+    clear_datetime_refs();
+  }
   Py_DECREF(datetime_module);
   return ret;
 }
@@ -281,6 +295,14 @@ static int get_long_attr(PyObject *obj, const char *name, long *result) {
   return !(*result == -1 && PyErr_Occurred());
 }
 
+// Calls `callable(**kwargs)`. PyObject_Call does not steal its arguments, so
+// the empty positional-args tuple has to be released here.
+static PyObject *call_with_kwargs(PyObject *callable, PyObject *kwargs) {
+  SCOPED_CLEANUP PyObject *args = PyTuple_New(0);
+  IF_PTR_IS_NULL_RETURN(args, NULL);
+  return PyObject_Call(callable, args, kwargs);
+}
+
 PyObject *make_py_date(int y, int m, int d) {
   PyObject *date = PyObject_CallFunction(py_date_class, "iii", y, m, d);
   if (!date) {
@@ -349,7 +371,7 @@ PyObject *mg_local_time_to_py_time(const mg_local_time *lt) {
   SCOPED_CLEANUP PyObject *tzinfo_kwarg = PyDict_New();
   IF_PTR_IS_NULL_RETURN(tzinfo_kwarg, NULL);
   PyDict_SetItemString(tzinfo_kwarg, "tzinfo", Py_None);
-  SCOPED_CLEANUP PyObject *result = PyObject_Call(replace_method, PyTuple_New(0), tzinfo_kwarg);
+  SCOPED_CLEANUP PyObject *result = call_with_kwargs(replace_method, tzinfo_kwarg);
   IF_PTR_IS_NULL_RETURN(result, NULL);
   SCOPED_CLEANUP PyObject *h = PyObject_GetAttrString(result, "hour");
   IF_PTR_IS_NULL_RETURN(h, NULL);
@@ -378,7 +400,7 @@ PyObject *mg_local_date_time_to_py_datetime(const mg_local_date_time *ldt) {
   SCOPED_CLEANUP PyObject *tzinfo_kwarg = PyDict_New();
   IF_PTR_IS_NULL_RETURN(tzinfo_kwarg, NULL);
   PyDict_SetItemString(tzinfo_kwarg, "tzinfo", Py_None);
-  SCOPED_CLEANUP PyObject *result = PyObject_Call(replace_method, PyTuple_New(0), tzinfo_kwarg);
+  SCOPED_CLEANUP PyObject *result = call_with_kwargs(replace_method, tzinfo_kwarg);
   IF_PTR_IS_NULL_RETURN(result, NULL);
   SCOPED_CLEANUP PyObject *y = PyObject_GetAttrString(result, "year");
   SCOPED_CLEANUP PyObject *mo = PyObject_GetAttrString(result, "month");
@@ -443,7 +465,7 @@ PyObject *mg_date_time_to_py_datetime(const mg_date_time *dt) {
   IF_PTR_IS_NULL_RETURN(tzinfo_kwarg, NULL);
   PyDict_SetItemString(tzinfo_kwarg, "tzinfo", tz);
 
-  return PyObject_Call(replace_method, PyTuple_New(0), tzinfo_kwarg);
+  return call_with_kwargs(replace_method, tzinfo_kwarg);
 }
 
 PyObject *mg_date_time_zone_id_to_py_datetime(const mg_date_time_zone_id *dt) {
@@ -495,7 +517,7 @@ PyObject *mg_date_time_zone_id_to_py_datetime(const mg_date_time_zone_id *dt) {
   IF_PTR_IS_NULL_RETURN(tzinfo_kwarg, NULL);
   PyDict_SetItemString(tzinfo_kwarg, "tzinfo", timezone_obj);
 
-  return PyObject_Call(replace_method, PyTuple_New(0), tzinfo_kwarg);
+  return call_with_kwargs(replace_method, tzinfo_kwarg);
 }
 
 PyObject *mg_value_to_py_object(const mg_value *value) {

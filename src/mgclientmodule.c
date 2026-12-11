@@ -184,6 +184,10 @@ static struct {
                   {"_Router", &RouterType, &RouterType_spec},
                   {NULL, NULL, NULL}};
 
+// The extension uses single-phase init (m_size = -1), so this runs once per
+// process. The reference returned by PyType_FromSpec is deliberately kept: it
+// is owned by the global type pointer (e.g. ConnectionType), which C code uses
+// for the lifetime of the process, independently of the module's own reference.
 static int add_module_types(PyObject *module) {
   for (size_t i = 0; type_table[i].name; ++i) {
     PyObject *type = PyType_FromSpec(type_table[i].spec);
@@ -304,20 +308,10 @@ PyMODINIT_FUNC PyInit__mgclient(void) {
   if (!(m = PyModule_Create(&mgclient_module))) {
     return NULL;
   }
-  if (add_module_exceptions(m) < 0) {
-    return NULL;
-  }
-  if (add_module_constants(m) < 0) {
-    return NULL;
-  }
-  if (add_module_types(m) < 0) {
-    return NULL;
-  }
-  if (mg_init() != MG_SUCCESS) {
-    return NULL;
-  }
-
-  if (py_datetime_import_init() < 0) {
+  if (add_module_exceptions(m) < 0 || add_module_constants(m) < 0 ||
+      add_module_types(m) < 0 || mg_init() != MG_SUCCESS ||
+      py_datetime_import_init() < 0) {
+    Py_DECREF(m);
     return NULL;
   }
   return m;

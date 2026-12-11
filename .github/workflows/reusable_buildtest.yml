@@ -260,6 +260,10 @@ jobs:
           dlls=$(objdump -p wheel-check/mgclient/_mgclient*.pyd | grep -i "DLL Name: python")
           echo "$dlls"
           echo "$dlls" | grep -qix "\s*DLL Name: python3.dll"
+          if echo "$dlls" | grep -qiE "DLL Name: python3[0-9]+\.dll"; then
+            echo "::error::extension links a version-specific python3XX.dll"
+            exit 1
+          fi
         env:
           pythonLocation: ${{ env.pythonLocation }}
 

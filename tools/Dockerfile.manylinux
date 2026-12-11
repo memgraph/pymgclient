@@ -1,4 +1,4 @@
-from quay.io/pypa/manylinux_2_34:latest
+FROM quay.io/pypa/manylinux_2_28:latest
 
 ARG OPENSSL_VERSION="3.5.4"
 ARG ZLIB_VERSION="1.3.1"
@@ -9,7 +9,6 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 RUN dnf -y install \
     perl \
-    perl-FindBin \
     && dnf -y clean all
 
 
@@ -44,7 +43,7 @@ RUN set -euo pipefail; \
     for v in "${versions[@]}"; do \
       v="$(echo "$v" | xargs)"; \
       echo "=== Installing dependencies for Python ${v} ==="; \
-      python${v} -m pip install --upgrade --ignore-installed networkx pytest pyopenssl sphinx setuptools wheel auditwheel tzdata build; \
+      python${v} -m pip install --upgrade --ignore-installed networkx pytest pyopenssl sphinx setuptools wheel auditwheel abi3audit tzdata build; \
     done
 
 # copy the source code

@@ -15,6 +15,7 @@
 import os
 import shutil
 import sys
+import sysconfig
 from setuptools._distutils import log
 from setuptools._distutils.errors import DistutilsExecError, DistutilsPlatformError
 from pathlib import Path
@@ -321,6 +322,19 @@ else:
 PY_LIMITED_API_VERSION = "0x030A0000"
 PY_LIMITED_API_TAG = "cp310"
 
+# Free-threaded Python (3.13t and later) does not support the limited API:
+# setuptools refuses to build an abi3 wheel for it, and from 3.15t PyObject is
+# opaque under Py_LIMITED_API. Build an ordinary version-specific extension
+# there instead, so installing from the sdist keeps working.
+LIMITED_API = not sysconfig.get_config_var("Py_GIL_DISABLED")
+
+if LIMITED_API:
+    limited_api_macros = [("Py_LIMITED_API", PY_LIMITED_API_VERSION)]
+    setup_options = {"bdist_wheel": {"py_limited_api": PY_LIMITED_API_TAG}}
+else:
+    limited_api_macros = []
+    setup_options = {}
+
 setup(
     ext_modules=[
         Extension(
@@ -328,12 +342,12 @@ setup(
             sources=sources,
             depends=headers,
             extra_link_args=extra_link_args,
-            define_macros=[("Py_LIMITED_API", PY_LIMITED_API_VERSION)],
-            py_limited_api=True,
+            define_macros=limited_api_macros,
+            py_limited_api=LIMITED_API,
         )
     ],
     cmdclass={"build_ext": BuildMgclientExt},
-    options={"bdist_wheel": {"py_limited_api": PY_LIMITED_API_TAG}},
+    options=setup_options,
 )
 
 if readme_path.exists():

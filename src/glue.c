@@ -956,13 +956,9 @@ mg_value *py_object_to_mg_value(PyObject *object) {
     }
     ret = mg_value_make_duration(dur);
   } else {
-    SCOPED_CLEANUP PyObject *type_name =
-        PyObject_GetAttrString((PyObject *)Py_TYPE(object), "__name__");
-    if (type_name) {
-      PyErr_Format(PyExc_ValueError,
-                   "value of type '%U' can't be used as query parameter",
-                   type_name);
-    }
+    PyErr_Format(PyExc_ValueError,
+                 "value of type %R can't be used as query parameter",
+                 (PyObject *)Py_TYPE(object));
     return NULL;
   }
 

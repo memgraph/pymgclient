@@ -120,7 +120,7 @@ int add_module_exceptions(PyObject *module) {
   for (size_t i = 0; module_exceptions[i].name; ++i) {
     const char *name = strrchr(module_exceptions[i].name, '.');
     name = name ? name + 1 : module_exceptions[i].name;
-    if (PyModule_AddObject(module, name, *module_exceptions[i].exc) < 0) {
+    if (PyModule_AddObjectRef(module, name, *module_exceptions[i].exc) < 0) {
       goto cleanup;
     }
   }
@@ -129,7 +129,7 @@ int add_module_exceptions(PyObject *module) {
 
 cleanup:
   for (size_t i = 0; module_exceptions[i].name; ++i) {
-    Py_XDECREF(*module_exceptions[i].exc);
+    Py_CLEAR(*module_exceptions[i].exc);
   }
   return -1;
 }

@@ -212,7 +212,7 @@ jobs:
           echo "PYMGCLIENT_OVERRIDE_VERSION=${{ inputs.version }}" >> $GITHUB_ENV
 
       - name: Set up MSYS2
-        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
         with:
           msystem: MINGW64
           install: >
@@ -462,7 +462,6 @@ jobs:
       # Always uploaded, as the test job installs it. When the artifacts
       # aren't wanted for a release, only keep them for a day.
       - name: Save wheel package
-        if: ${{ inputs.upload_artifacts }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pymgclient-macos

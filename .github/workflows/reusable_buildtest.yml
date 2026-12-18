@@ -375,14 +375,6 @@ jobs:
           MEMGRAPH_STARTED_WITH_SSL:
 
 
-      - name: Upload Wheel Artifact
-        if: ${{ inputs.upload_artifacts && matrix.os == 'windows-2025' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pymgclient-win-${{ matrix.python-version }}
-          path: dist/
-
-
   # NOTE: Cannot run tests on Mac OS runners because:
   # - GitHub hosted runners don't have docker
   # - self-hosted runner unable to log in to docker due to requiring a password to unlock the keychain

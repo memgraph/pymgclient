@@ -15,6 +15,7 @@
 import os
 import shutil
 import sys
+import sysconfig
 from setuptools._distutils import log
 from setuptools._distutils.errors import DistutilsExecError, DistutilsPlatformError
 from pathlib import Path
@@ -212,6 +213,17 @@ class BuildMgclientExt(build_ext):
     def finalize_linux(self, extension: Extension):
         self.finalize_linux_like(extension, ["ssl", "crypto"])
 
+    def get_libraries(self, ext: Extension):
+        libraries = super().get_libraries(ext)
+        if IS_WINDOWS and ext.py_limited_api:
+            # For non-MSVC compilers (we use MinGW) setuptools links against the
+            # versioned pythonXY library, which ties the abi3 extension to the
+            # Python used for the build. Link against the stable ABI's python3
+            # library instead (MSVC gets this via a pragma in pyconfig.h).
+            versioned = f"python{sys.version_info.major}{sys.version_info.minor}"
+            libraries = ["python3" if lib == versioned else lib for lib in libraries]
+        return libraries
+
     def get_cflags(self):
         return "{0} -Werror=all".format(os.getenv("CFLAGS", "")).strip()
 
@@ -305,11 +317,37 @@ if sys.platform == "win32":
 else:
     extra_link_args = None
 
+# The extension only uses the stable ABI (limited API) of the minimum
+# supported Python version, so a single abi3 wheel works on all later versions.
+PY_LIMITED_API_VERSION = "0x030A0000"
+PY_LIMITED_API_TAG = "cp310"
+
+# Free-threaded Python (3.13t and later) does not support the limited API:
+# setuptools refuses to build an abi3 wheel for it, and from 3.15t PyObject is
+# opaque under Py_LIMITED_API. Build an ordinary version-specific extension
+# there instead, so installing from the sdist keeps working.
+LIMITED_API = not sysconfig.get_config_var("Py_GIL_DISABLED")
+
+if LIMITED_API:
+    limited_api_macros = [("Py_LIMITED_API", PY_LIMITED_API_VERSION)]
+    setup_options = {"bdist_wheel": {"py_limited_api": PY_LIMITED_API_TAG}}
+else:
+    limited_api_macros = []
+    setup_options = {}
+
 setup(
     ext_modules=[
-        Extension(EXTENSION_NAME, sources=sources, depends=headers, extra_link_args=extra_link_args)
+        Extension(
+            EXTENSION_NAME,
+            sources=sources,
+            depends=headers,
+            extra_link_args=extra_link_args,
+            define_macros=limited_api_macros,
+            py_limited_api=LIMITED_API,
+        )
     ],
     cmdclass={"build_ext": BuildMgclientExt},
+    options=setup_options,
 )
 
 if readme_path.exists():

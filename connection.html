@@ -111,9 +111,9 @@ used to populate the database-name field.</p>
 </div></blockquote>
 <p>Returns a <code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code> of the form:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-    <span class="s2">&quot;ttl&quot;</span><span class="p">:</span> <span class="o">&lt;</span><span class="nb">int</span> <span class="n">seconds</span><span class="o">&gt;</span><span class="p">,</span>
-    <span class="s2">&quot;servers&quot;</span><span class="p">:</span> <span class="p">[</span>
-        <span class="p">{</span><span class="s2">&quot;addresses&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;host:port&quot;</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;READ&quot;</span><span class="o">|</span><span class="s2">&quot;WRITE&quot;</span><span class="o">|</span><span class="s2">&quot;ROUTE&quot;</span><span class="p">},</span>
+    <span class="s2">"ttl"</span><span class="p">:</span> <span class="o">&lt;</span><span class="nb">int</span> <span class="n">seconds</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"servers"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"addresses"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"host:port"</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="s2">"role"</span><span class="p">:</span> <span class="s2">"READ"</span><span class="o">|</span><span class="s2">"WRITE"</span><span class="o">|</span><span class="s2">"ROUTE"</span><span class="p">},</span>
         <span class="o">...</span>
     <span class="p">]</span>
 <span class="p">}</span>
@@ -206,11 +206,11 @@ must be fetched from its corresponding cursor (for example by calling
 <p>Here’s an example usage of a lazy connection:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">mgclient</span>
 
-<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
 
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;UNWIND range(1, 3) AS n RETURN n * n&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"UNWIND range(1, 3) AS n RETURN n * n"</span><span class="p">)</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
 <span class="go">(1, )</span>
@@ -221,17 +221,17 @@ must be fetched from its corresponding cursor (for example by calling
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
 <span class="go">(9, )</span>
 
-<span class="go"># We still didn&#39;t get None from fetchone()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;RETURN 100&quot;</span><span class="p">)</span>
+<span class="go"># We still didn't get None from fetchone()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"RETURN 100"</span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
-<span class="gr">File &quot;&lt;stdin&gt;&quot;, line 1, in &lt;module&gt;</span>
+<span class="gr">File "&lt;stdin&gt;", line 1, in &lt;module&gt;</span>
 <span class="gr">mgclient.InterfaceError</span>: <span class="n">cannot call execute during execution of a query</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
 <span class="go">None</span>
 
 <span class="go"># Now we can execute a new query</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;RETURN 100&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"RETURN 100"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -301,7 +301,7 @@ must be fetched from its corresponding cursor (for example by calling
       &#169;2022, Memgraph Ltd..
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
       |

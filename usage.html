@@ -53,29 +53,29 @@ showing some of the basic commands:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">mgclient</span>
 
 <span class="go"># Make a connection to the database</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s1">&#39;127.0.0.1&#39;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">)</span>
 
 <span class="go"># Create a cursor for query execution</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
 
 <span class="go"># Execute a query</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-<span class="go">        CREATE (n:Person {name: &#39;John&#39;})-[e:KNOWS]-&gt;</span>
-<span class="go">               (m:Person {name: &#39;Steve&#39;})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"""</span>
+<span class="go">        CREATE (n:Person {name: 'John'})-[e:KNOWS]-&gt;</span>
+<span class="go">               (m:Person {name: 'Steve'})</span>
 <span class="go">        RETURN n, e, m</span>
-<span class="go">    &quot;&quot;&quot;)</span>
+<span class="go">    """)</span>
 
 <span class="go"># Fetch one row of query results</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="s2">row = cursor.fetchone()</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="s2">print(row[0])</span>
-<span class="go">(:Person {&#39;name&#39;: &#39;John&#39;})</span>
+<span class="go">(:Person {'name': 'John'})</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="s2">print(row[1])</span>
 <span class="go">[:KNOWS]</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="s2">print(row[2])</span>
-<span class="go">(:Person {&#39;name&#39;: &#39;Steve&#39;})</span>
+<span class="go">(:Person {'name': 'Steve'})</span>
 
 <span class="go"># Make database changes persistent</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="s2">conn.commit()</span>
@@ -90,14 +90,14 @@ because doing so is insecure.</p>
 Memgraph. Put <code class="docutils literal notranslate"><span class="pre">$name</span></code> as a placeholder wherever you want to use a value, and
 the provide a dictionary mapping names to values as the second argument to the
 cursor’s <a class="reference internal" href="cursor.html#mgclient.Cursor.execute" title="mgclient.Cursor.execute"><code class="xref py py-meth docutils literal notranslate"><span class="pre">execute()</span></code></a>. For example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Don&#39;t do this!</span>
-<span class="n">server_id</span> <span class="o">=</span> <span class="s1">&#39;srvr-38219012-sw&#39;</span>
-<span class="n">c</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;MATCH (s:Server {id: &#39;</span><span class="si">%s</span><span class="s2">&#39;}) SET s.hits = s.hits + 1&quot;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Don't do this!</span>
+<span class="n">server_id</span> <span class="o">=</span> <span class="s1">'srvr-38219012-sw'</span>
+<span class="n">c</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"MATCH (s:Server {id: '</span><span class="si">%s</span><span class="s2">'}) SET s.hits = s.hits + 1"</span>
           <span class="o">%</span> <span class="n">server_id</span><span class="p">)</span>
 
 <span class="c1"># Instead, do this</span>
-<span class="n">c</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;MATCH (s:Server {id: $sid}) SET s.hits = s.htis + 1&quot;</span><span class="p">,</span>
-          <span class="p">{</span><span class="s1">&#39;sid&#39;</span><span class="p">:</span> <span class="n">server_id</span><span class="p">})</span>
+<span class="n">c</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"MATCH (s:Server {id: $sid}) SET s.hits = s.htis + 1"</span><span class="p">,</span>
+          <span class="p">{</span><span class="s1">'sid'</span><span class="p">:</span> <span class="n">server_id</span><span class="p">})</span>
 </pre></div>
 </div>
 </section>
@@ -186,17 +186,17 @@ instance: writes to the main, reads to a replica. Pass <code class="docutils lit
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">mgclient</span>
 
 <span class="go"># Routed to the main (writes)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">&quot;coordinator-1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span>
-<span class="gp">... </span>                        <span class="n">username</span><span class="o">=</span><span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">&quot;pass&quot;</span><span class="p">,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"coordinator-1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span>
+<span class="gp">... </span>                        <span class="n">username</span><span class="o">=</span><span class="s2">"user"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">"pass"</span><span class="p">,</span>
 <span class="gp">... </span>                        <span class="n">routing</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="gp">... </span>                        <span class="n">access_mode</span><span class="o">=</span><span class="n">mgclient</span><span class="o">.</span><span class="n">ACCESS_MODE_WRITE</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;MERGE (:Person {name: $name})&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Ada&quot;</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"MERGE (:Person {name: $name})"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Ada"</span><span class="p">})</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 
 <span class="go"># Routed to a replica (reads)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">&quot;coordinator-1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span>
-<span class="gp">... </span>                          <span class="n">username</span><span class="o">=</span><span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">&quot;pass&quot;</span><span class="p">,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"coordinator-1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span>
+<span class="gp">... </span>                          <span class="n">username</span><span class="o">=</span><span class="s2">"user"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">"pass"</span><span class="p">,</span>
 <span class="gp">... </span>                          <span class="n">routing</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="gp">... </span>                          <span class="n">access_mode</span><span class="o">=</span><span class="n">mgclient</span><span class="o">.</span><span class="n">ACCESS_MODE_READ</span><span class="p">)</span>
 </pre></div>
@@ -204,8 +204,8 @@ instance: writes to the main, reads to a replica. Pass <code class="docutils lit
 <p>Each <a class="reference internal" href="module.html#mgclient.connect" title="mgclient.connect"><code class="xref py py-func docutils literal notranslate"><span class="pre">connect()</span></code></a> call above performs a fresh routing lookup. For a
 long-lived client, use a <a class="reference internal" href="module.html#mgclient.Router" title="mgclient.Router"><code class="xref py py-class docutils literal notranslate"><span class="pre">Router</span></code></a> instead: it caches the routing table,
 balances reads across replicas, and fails over across coordinators:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">router</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">Router</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">&quot;coordinator-1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span>
-<span class="gp">... </span>                         <span class="n">username</span><span class="o">=</span><span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">&quot;pass&quot;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">router</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">Router</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"coordinator-1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span>
+<span class="gp">... </span>                         <span class="n">username</span><span class="o">=</span><span class="s2">"user"</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="s2">"pass"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">writer</span> <span class="o">=</span> <span class="n">router</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">access_mode</span><span class="o">=</span><span class="n">mgclient</span><span class="o">.</span><span class="n">ACCESS_MODE_WRITE</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">reader</span> <span class="o">=</span> <span class="n">router</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">access_mode</span><span class="o">=</span><span class="n">mgclient</span><span class="o">.</span><span class="n">ACCESS_MODE_READ</span><span class="p">)</span>
 </pre></div>
@@ -215,12 +215,12 @@ unreachable during a failover, a replica still catching up, or a connection
 dropped mid-request – run your queries through the <em>managed</em> transaction
 helpers, which retry them automatically:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">create_person</span><span class="p">(</span><span class="n">cursor</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;CREATE (p:Person {name: $n}) RETURN id(p)&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="s2">&quot;Ada&quot;</span><span class="p">})</span>
+<span class="gp">... </span>    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE (p:Person {name: $n}) RETURN id(p)"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="s2">"Ada"</span><span class="p">})</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">new_id</span> <span class="o">=</span> <span class="n">router</span><span class="o">.</span><span class="n">execute_write</span><span class="p">(</span><span class="n">create_person</span><span class="p">)</span>   <span class="c1"># committed for you</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">count_people</span><span class="p">(</span><span class="n">cursor</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;MATCH (:Person) RETURN count(*)&quot;</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"MATCH (:Person) RETURN count(*)"</span><span class="p">)</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">total</span> <span class="o">=</span> <span class="n">router</span><span class="o">.</span><span class="n">execute_read</span><span class="p">(</span><span class="n">count_people</span><span class="p">)</span>
 </pre></div>
@@ -229,9 +229,9 @@ helpers, which retry them automatically:</p>
 client (for example in-cluster Kubernetes names reached from outside), pass a
 <code class="docutils literal notranslate"><span class="pre">resolver</span></code> that maps an advertised <code class="docutils literal notranslate"><span class="pre">&quot;host:port&quot;</span></code> to reachable targets:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">resolver</span><span class="p">(</span><span class="n">advertised</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">mapping</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;memgraph-data-0.default.svc.cluster.local:7687&quot;</span><span class="p">:</span> <span class="s2">&quot;10.0.0.5:7687&quot;</span><span class="p">}</span>
+<span class="gp">... </span>    <span class="n">mapping</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"memgraph-data-0.default.svc.cluster.local:7687"</span><span class="p">:</span> <span class="s2">"10.0.0.5:7687"</span><span class="p">}</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="p">[</span><span class="n">mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">advertised</span><span class="p">,</span> <span class="n">advertised</span><span class="p">)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">router</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">Router</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">&quot;coordinator-1&quot;</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span> <span class="n">resolver</span><span class="o">=</span><span class="n">resolver</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">router</span> <span class="o">=</span> <span class="n">mgclient</span><span class="o">.</span><span class="n">Router</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"coordinator-1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">7687</span><span class="p">,</span> <span class="n">resolver</span><span class="o">=</span><span class="n">resolver</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>See the <a class="reference internal" href="module.html"><span class="doc">mgclient module content</span></a> reference for the full routing API.</p>
@@ -304,7 +304,7 @@ client (for example in-cluster Kubernetes names reached from outside), pass a
       &#169;2022, Memgraph Ltd..
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
       |
